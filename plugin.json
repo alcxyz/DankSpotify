@@ -10,7 +10,7 @@
     "component": "./DankSpotify.qml",
     "settings": "./DankSpotifySettings.qml",
     "trigger": "~",
-    "requires_dms": ">=1.4.0",
+    "requires_dms": ">=2.0.0",
     "requires": ["busctl", "ncspot", "wtype"],
     "permissions": [
         "settings_read",
