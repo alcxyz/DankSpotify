@@ -6,6 +6,8 @@ as its GitHub release notes.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-25
+
 ### Changed
 
 - **Requires DMS 2.0 or newer.** The plugin now uses the widgets that replaced the deprecated ones ([#14](https://github.com/alcxyz/DankSpotify/pull/14) by bbedward) and its settings page does not open on DMS 1.x. If you are still on 1.x, stay on [0.3.0](https://github.com/alcxyz/DankSpotify/releases/tag/v0.3.0) and do not update the plugin: the DMS 1.x plugin manager always installs the newest version.
