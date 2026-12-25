@@ -1,6 +1,10 @@
 # DankSpotify
 
-A launcher plugin for [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell) that adds Spotify playback control and search to the DMS launcher.
+A launcher plugin for [Dux Shell (DMS, formerly DankMaterialShell)](https://github.com/duxlabs-dev/dux-shell) that adds Spotify playback control and search to the DMS launcher.
+
+Requires DMS 2.0 or newer. On DMS 1.x use
+[0.3.0](https://github.com/alcxyz/DankSpotify/releases/tag/v0.3.0), the last version that
+supports it.
 
 ![Screenshot](docs/screenshot.png)
 
@@ -33,7 +37,7 @@ programs.dank-material-shell.plugins.dankSpotify = {
 
 ### Manual
 
-Copy the plugin directory to `~/.config/DankMaterialShell/plugins/DankSpotify/`.
+Copy the plugin directory to `~/.config/dms/plugins/DankSpotify/`.
 For an identifiable development build, stage `dist/dev` first and copy
 `dist/dev/share/dms-plugins/DankSpotify/` instead of the raw checkout.
 

@@ -2,7 +2,7 @@
 
 ## Development setup
 
-Prerequisites: [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell) >= 1.4.0, [ncspot](https://github.com/hrkfdn/ncspot), [wtype](https://github.com/atx/wtype)
+Prerequisites: [Dux Shell (DMS)](https://github.com/duxlabs-dev/dux-shell) >= 2.0.0, [ncspot](https://github.com/hrkfdn/ncspot), [wtype](https://github.com/atx/wtype)
 
 ```bash
 git clone https://github.com/alcxyz/DankSpotify.git
@@ -12,7 +12,8 @@ cd DankSpotify
 For development, symlink the plugin into the DMS plugins directory:
 
 ```bash
-ln -s "$(pwd)" ~/.config/DankMaterialShell/plugins/DankSpotify
+mkdir -p ~/.config/dms/plugins
+ln -s "$(pwd)" ~/.config/dms/plugins/DankSpotify
 ```
 
 Reload after changes:
