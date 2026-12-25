@@ -6,6 +6,8 @@ as its GitHub release notes.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-25
+
 ### Changed
 
 - Playback status and controls now use the media players DMS already tracks, instead of starting several shell commands every 3 seconds for as long as the shell runs. `busctl` is no longer needed, and a player excluded in the DMS media settings is no longer controlled. An open launcher now follows track and playback changes.
