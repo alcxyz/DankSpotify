@@ -55,7 +55,7 @@ PluginSettings {
             StringSetting {
                 settingKey: "playerName"
                 label: I18n.tr("Player Name")
-                description: I18n.tr("MPRIS player name for playerctl (e.g. ncspot, spotify, spotifyd)")
+                description: I18n.tr("MPRIS player name (e.g. ncspot, spotify, spotifyd)")
                 placeholder: "ncspot"
                 defaultValue: "ncspot"
             }
@@ -102,7 +102,7 @@ PluginSettings {
             }
 
             StyledText {
-                text: I18n.tr("Type a query to search in ncspot.\nWithout a query, use playback controls.\n\nControls: play/pause, next, previous.\nShows current track when a player is active.\n\nRequires playerctl, ncspot, and wtype.")
+                text: I18n.tr("Type a query to search in ncspot.\nWithout a query, use playback controls.\n\nControls: play/pause, next, previous.\nShows current track when a player is active.\n\nSearch opens the configured player in a terminal and types ncspot's search keys into the focused window about a second later. It only works with ncspot, so do not switch windows until it has finished.\n\nRequires ncspot and wtype.")
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.surfaceVariantText
                 wrapMode: Text.WordWrap

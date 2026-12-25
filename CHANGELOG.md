@@ -6,6 +6,16 @@ as its GitHub release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- Playback status and controls now use the media players DMS already tracks, instead of starting several shell commands every 3 seconds for as long as the shell runs. `busctl` is no longer needed, and a player excluded in the DMS media settings is no longer controlled. An open launcher now follows track and playback changes.
+- The README and settings page now say that search types into the focused window, and no longer mention `playerctl`.
+
+### Fixed
+
+- A **Player Name** containing shell characters can no longer run commands.
+- With **Player Name** set to `spotify`, a running `spotifyd` is no longer picked by mistake when both are open.
+
 ## [0.2.2] - 2026-09-20
 
 - Updated the README's plugin screenshot.

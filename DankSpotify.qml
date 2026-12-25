@@ -1,6 +1,6 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
+import Quickshell.Services.Mpris
 import qs.Services
 
 QtObject {
@@ -11,10 +11,9 @@ QtObject {
     property string trigger: "~"
     property string playerName: "ncspot"
     property string terminal: "foot"
-    property string _currentTrack: ""
-    property string _currentArtist: ""
-    property string _playerStatus: ""
-    property string _busName: ""
+
+    // The configured player as the shell already tracks it over D-Bus, or null.
+    readonly property var player: _findPlayer(MprisController.availablePlayers, playerName)
 
     signal itemsChanged
 
@@ -24,102 +23,59 @@ QtObject {
         trigger = pluginService.loadPluginData(pluginId, "trigger", "~");
         playerName = pluginService.loadPluginData(pluginId, "playerName", "ncspot");
         terminal = pluginService.loadPluginData(pluginId, "terminal", "foot");
-        discoverBus();
     }
 
-    property Timer refreshTimer: Timer {
-        interval: 3000
-        repeat: true
-        running: true
-        onTriggered: root.discoverBus()
+    onPlayerChanged: _notifyLauncher()
+
+    // An open launcher refreshes only on PluginService.requestLauncherUpdate.
+    function _notifyLauncher() {
+        itemsChanged();
+        if (pluginService && typeof pluginService.requestLauncherUpdate === "function")
+            pluginService.requestLauncherUpdate(pluginId);
     }
 
-    // Step 1: discover the MPRIS bus name for the configured player
-    function discoverBus() {
-        busDiscoveryProcess.running = true;
-    }
+    property Connections playerConnections: Connections {
+        target: root.player
 
-    property Process busDiscoveryProcess: Process {
-        running: false
-        command: ["sh", "-c", "busctl --user list --no-pager 2>/dev/null | grep -oP 'org\\.mpris\\.MediaPlayer2\\." + root.playerName + "\\S*'"]
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var name = text.trim().split("\n")[0] || "";
-                if (name !== root._busName) {
-                    root._busName = name;
-                }
-                if (root._busName)
-                    root.refreshStatus();
-                else {
-                    root._playerStatus = "";
-                    root._currentTrack = "";
-                    root._currentArtist = "";
-                    root.itemsChanged();
-                }
-            }
+        function onTrackTitleChanged() {
+            root._notifyLauncher();
         }
-
-        onExited: exitCode => {
-            if (exitCode !== 0) {
-                root._busName = "";
-                root._playerStatus = "";
-                root._currentTrack = "";
-                root._currentArtist = "";
-            }
+        function onTrackArtistChanged() {
+            root._notifyLauncher();
+        }
+        function onPlaybackStateChanged() {
+            root._notifyLauncher();
         }
     }
 
-    // Step 2: fetch metadata via dbus properties
-    function refreshStatus() {
-        if (!_busName)
-            return;
-        statusProcess.command = [
-            "sh", "-c",
-            "status=$(busctl --user get-property '" + _busName + "' /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player PlaybackStatus 2>/dev/null | sed 's/^s \"//;s/\"$//');" +
-            "meta=$(busctl --user get-property '" + _busName + "' /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player Metadata 2>/dev/null);" +
-            "title=$(echo \"$meta\" | grep -oP '\"xesam:title\"\\s+s\\s+\"\\K[^\"]+');" +
-            "artist=$(echo \"$meta\" | grep -oP '\"xesam:artist\"\\s+as\\s+\\d+\\s+\"\\K[^\"]+');" +
-            "printf '%s\\t%s\\t%s' \"$status\" \"$title\" \"$artist\""
-        ];
-        statusProcess.running = true;
+    // MPRIS bus names are the player name, optionally followed by an instance
+    // suffix that changes on restart (ncspot.instance1234). An exact name wins,
+    // so "spotify" picks spotifyd only when no spotify player is running.
+    function _findPlayer(players, name) {
+        var prefix = "org.mpris.MediaPlayer2.";
+        var wanted = (name || "").trim();
+        if (!wanted)
+            return null;
+        var partial = null;
+        for (var i = 0; i < players.length; i++) {
+            var busName = players[i].dbusName || "";
+            if (busName.indexOf(prefix) !== 0)
+                continue;
+            var candidate = busName.substring(prefix.length);
+            if (candidate === wanted || candidate.indexOf(wanted + ".") === 0)
+                return players[i];
+            if (!partial && candidate.indexOf(wanted) === 0)
+                partial = players[i];
+        }
+        return partial;
     }
 
-    property Process statusProcess: Process {
-        running: false
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var line = text.trim();
-                if (line.length === 0) {
-                    root._playerStatus = "";
-                    root._currentTrack = "";
-                    root._currentArtist = "";
-                    root.itemsChanged();
-                    return;
-                }
-                var parts = line.split("\t");
-                root._playerStatus = parts[0] || "";
-                root._currentTrack = parts[1] || "";
-                root._currentArtist = parts[2] || "";
-                root.itemsChanged();
-            }
-        }
-
-        onExited: exitCode => {
-            if (exitCode !== 0) {
-                root._playerStatus = "";
-                root._currentTrack = "";
-                root._currentArtist = "";
-            }
-        }
-    }
-
-    function mprisCall(method) {
-        if (!_busName)
-            return;
-        Quickshell.execDetached(["busctl", "--user", "call", _busName,
-            "/org/mpris/MediaPlayer2", "org.mpris.MediaPlayer2.Player", method]);
+    function _statusText() {
+        if (player.playbackState === MprisPlaybackState.Playing)
+            return "Playing";
+        if (player.playbackState === MprisPlaybackState.Paused)
+            return "Paused";
+        return "Stopped";
     }
 
     function getItems(query) {
@@ -138,13 +94,13 @@ QtObject {
         }
 
         // Current playback info
-        if (_currentTrack) {
-            var statusIcon = _playerStatus === "Playing" ? "material:pause_circle" : "material:play_circle";
-            var trackDisplay = _currentTrack + (_currentArtist ? " - " + _currentArtist : "");
+        if (player && player.trackTitle) {
+            var statusIcon = player.isPlaying ? "material:pause_circle" : "material:play_circle";
+            var trackDisplay = player.trackTitle + (player.trackArtist ? " - " + player.trackArtist : "");
             results.push({
                 name: trackDisplay,
                 icon: statusIcon,
-                comment: _playerStatus || "Unknown",
+                comment: _statusText(),
                 action: "toggle:",
                 categories: ["Spotify"],
                 _preScored: 1000
@@ -199,13 +155,16 @@ QtObject {
 
         switch (actionType) {
         case "toggle":
-            mprisCall("PlayPause");
+            if (player?.canTogglePlaying)
+                player.togglePlaying();
             break;
         case "next":
-            mprisCall("Next");
+            if (player?.canGoNext)
+                player.next();
             break;
         case "prev":
-            mprisCall("Previous");
+            if (player?.canGoPrevious)
+                player.previous();
             break;
         case "launch":
             Quickshell.execDetached([terminal, playerName]);
@@ -214,16 +173,12 @@ QtObject {
             launchAndSearch(actionData);
             break;
         }
-
-        // Refresh status after a short delay
-        Qt.callLater(function() {
-            refreshTimer.restart();
-            discoverBus();
-        });
     }
 
     function launchAndSearch(query) {
-        // Launch ncspot in terminal, wait briefly, then type the search
+        // Launch ncspot in terminal, wait briefly, then type the search.
+        // wtype types into whichever window has focus by then; the settings
+        // page and README tell the user so.
         Quickshell.execDetached([terminal, playerName]);
 
         // Use a delayed wtype sequence to search

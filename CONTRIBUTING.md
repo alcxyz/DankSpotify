@@ -2,7 +2,7 @@
 
 ## Development setup
 
-Prerequisites: [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell) >= 1.4.0, [playerctl](https://github.com/altdesktop/playerctl), [ncspot](https://github.com/hrkfdn/ncspot), [wtype](https://github.com/atx/wtype)
+Prerequisites: [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell) >= 1.4.0, [ncspot](https://github.com/hrkfdn/ncspot), [wtype](https://github.com/atx/wtype)
 
 ```bash
 git clone https://github.com/alcxyz/DankSpotify.git

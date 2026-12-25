@@ -6,8 +6,8 @@ A launcher plugin for [DankMaterialShell](https://github.com/AvengeMedia/DankMat
 
 ## Features
 
-- Play/pause, next, and previous track controls via playerctl
-- Current track display with auto-refresh
+- Play/pause, next, and previous track controls via MPRIS
+- Current track display that follows the player
 - Search tracks by launching ncspot with pre-filled query
 - Configurable player name, terminal emulator
 
@@ -44,9 +44,16 @@ Activate with `~` (default trigger) in the DMS launcher, then:
 - `~` — show current track and playback controls
 - `~artist name` — open ncspot and search for "artist name"
 
+Search opens the player in a terminal and types the query with `wtype` about a
+second later. The keystrokes go to whichever window has focus at that moment,
+so do not switch windows until the search has run. It uses ncspot's keys and
+does not work with other players.
+
+Playback controls follow the players DMS knows about. A player you have
+excluded in the DMS media settings is not controlled here either.
+
 ## Requirements
 
-- [playerctl](https://github.com/altdesktop/playerctl) — MPRIS media player control
 - [ncspot](https://github.com/hrkfdn/ncspot) — Terminal Spotify client
 - [wtype](https://github.com/atx/wtype) — Wayland keyboard input simulation
 

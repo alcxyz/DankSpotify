@@ -1,6 +1,6 @@
 # ADR-001: Use busctl Instead of playerctl for MPRIS Control
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-003](../ADR-003-playback-through-mpriscontroller.md) on 2026-12-25
 **Date:** 2026-04-22
 **Applies to:** `DankSpotify.qml`, `plugin.json`
 
